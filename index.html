@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2042 · Cartera</title>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#0b1f3a;--mu:#5b6b82;--ln:#e1e6ee;--ac:#a8842f;--up:#0e8a5f;--dn:#c0392b;--hd:#0b1f3a;--hdt:#f4f1e8;--soft:#f6f8fb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1220;--card:#101b2e;--ink:#e6ebf3;--mu:#8fa0b8;--ln:#1f2f48;--ac:#d4b062;--up:#34d399;--dn:#f87171;--hd:#060d1a;--hdt:#f4f1e8;--soft:#0c1627;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.top{background:var(--hd);color:var(--hdt);border-bottom:3px solid var(--ac)}
+.top div{max-width:1040px;margin:0 auto;padding:22px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.top h1{margin:0;font:600 30px Georgia,"Times New Roman",serif;letter-spacing:6px;color:var(--ac)}
+.top span{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.75}
+main{max-width:1040px;margin:0 auto;padding:20px 20px 60px}
+h2{margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:18px 20px;margin-top:16px;box-shadow:0 1px 2px rgba(11,31,58,.05)}
+.kpis{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1.3fr;gap:14px}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--card);border:1px solid var(--ln);border-top:3px solid var(--ln);border-radius:6px;padding:16px 18px}
+.kpi.main{border-top-color:var(--ac)}
+.kpi small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mu);margin-bottom:6px}
+.kpi b{font-size:24px;font-weight:600}.kpi.main b{font-size:32px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu);background:var(--soft);border-bottom:1px solid var(--ln)}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+td.n{font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);gap:4px}
+input{background:var(--card);color:var(--ink);border:1px solid var(--ln);border-radius:4px;padding:8px 10px;font:inherit;letter-spacing:0;text-transform:none;min-width:110px;max-width:100%}
+input:focus{outline:2px solid var(--ac);outline-offset:-1px}
+button{background:var(--hd);color:var(--hdt);border:0;border-radius:4px;padding:9px 18px;font:600 13px inherit;font-family:inherit;letter-spacing:.5px;cursor:pointer}
+button:hover{filter:brightness(1.25)}
+button.g{background:transparent;color:var(--mu);border:1px solid var(--ln);font-weight:500}
+button.x{background:transparent;color:var(--dn);padding:2px 8px;font-size:17px;min-width:34px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.chips button{background:var(--soft);color:var(--ink);border:1px solid var(--ln);font-weight:500;padding:3px 11px;border-radius:99px;font-size:12px}
+.note{color:var(--mu);font-size:12px;margin:10px 0 0}
+.tb{margin-top:14px}
+#msg{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dn);color:#fff;padding:10px 18px;border-radius:4px;z-index:9}
+.kpis .sub{font-size:13px;font-weight:600;margin-top:2px}.kpi b.up,.kpi b.dn{font-weight:700}
+select{background:var(--card);color:var(--ink);border:1px solid var(--ln);border-radius:4px;padding:8px 10px;font:inherit;text-transform:none;letter-spacing:0}
+.bd{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}.bd.c{background:rgba(14,138,95,.14);color:var(--up)}.bd.v{background:rgba(192,57,43,.14);color:var(--dn)}
+tr.mut td{color:var(--mu)}tr.mut small{font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+#st{cursor:pointer;display:inline-flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}.dot.ok{background:#34d399}.dot.sync{background:#d4b062}.dot.err{background:#f87171}
+.md{display:none;position:fixed;inset:0;background:rgba(6,13,26,.65);align-items:center;justify-content:center;z-index:20;padding:16px}
+.mb{background:var(--card);border:1px solid var(--ln);border-top:3px solid var(--ac);border-radius:6px;padding:22px;max-width:440px;width:100%}
+.mb h3{margin:0 0 6px;font:600 18px Georgia,serif}.mb p{color:var(--mu);font-size:13px;margin:0 0 14px}.mb .err{color:var(--dn);margin:10px 0}
+.rp{display:flex;gap:10px;margin-bottom:12px}.rp label{flex:1}.rp input{min-width:0;width:100%}
+.br{display:grid;grid-template-columns:70px 1fr 54px 1fr 80px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln)}
+.bn{font-weight:600}.bt{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bt i{display:block;height:100%;background:var(--ac)}.bt i.u{background:var(--up)}.bt i.d{background:var(--dn)}
+.bv{text-align:right;font-size:13px}.bh{display:grid;grid-template-columns:70px 1fr 54px 1fr 80px;gap:10px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mu);padding-bottom:6px;border-bottom:1px solid var(--ln)}
+svg text{font-family:inherit}
+</style></head><body>
+<div class="top"><div><h1>2042</h1><span>Seguimiento de cartera · US$</span><span id="st" onclick="openMd()" title="Conexión con GitHub"></span></div></div>
+<main>
+
+<div class="kpis">
+ <div class="kpi main"><small>Valor de la cartera</small><b id="kv">–</b></div>
+ <div class="kpi"><small>Costo posiciones abiertas</small><b id="kc">–</b></div>
+ <div class="kpi"><small>PNL no realizado</small><b id="ku">–</b></div>
+ <div class="kpi"><small>PNL realizado</small><b id="kr">–</b></div>
+ <div class="kpi main"><small>PNL total</small><b id="kd">–</b><div id="kp" class="sub"></div></div>
+</div>
+
+<section class="card"><h2>Posiciones</h2>
+ <div class="sc"><table><thead><tr><th>Instrumento</th><th>Cantidad</th><th>Costo prom.</th><th>Precio actual</th><th>Costo</th><th>Valor actual</th><th>PNL no realiz.</th><th>PNL realiz.</th><th>PNL total</th><th>%</th><th>Peso</th></tr></thead>
+ <tbody id="it"></tbody><tfoot id="itf"></tfoot></table></div>
+</section>
+
+<section class="card"><h2>Distribución y PNL por activo</h2>
+ <div class="bh"><span></span><span>Peso en cartera</span><span></span><span>PNL total</span><span></span></div>
+ <div id="bars"></div>
+</section>
+
+<section class="card"><h2>Evolución mensual</h2>
+ <svg id="ch" viewBox="0 0 640 200" style="width:100%;height:auto"></svg>
+ <div class="sc tb"><table><thead><tr><th>Mes</th><th>Compras</th><th>Ventas</th><th>Valor cartera</th><th>PNL acumulado</th><th>% s/ compras</th></tr></thead><tbody id="mt"></tbody></table></div>
+</section>
+
+<div class="two">
+<section class="card"><h2>Operaciones</h2>
+ <div class="row">
+  <label>Tipo<select id="ot_"><option value="C">Compra</option><option value="V">Venta</option></select></label>
+  <label>Instrumento<input id="oi" list="dl" placeholder="Ej: ETH, AAPL" autocomplete="off" style="min-width:140px"></label>
+  <label>Cantidad<input id="oq" inputmode="decimal" placeholder="0,000621"></label>
+  <label>Monto total<input id="oa" inputmode="decimal" placeholder="48"></label>
+  <label>Fecha<input id="od" type="date"></label>
+  <button onclick="addOp()">Agregar</button>
+ </div>
+ <div class="chips" id="oc"></div>
+ <div class="sc tb"><table><thead><tr><th>Tipo</th><th>Instr.</th><th>Cant.</th><th>Monto</th><th>Fecha</th><th></th></tr></thead><tbody id="ot"></tbody></table></div>
+ <p class="note">Monto = total pagado (compra) o cobrado (venta). Al vender todo, la posición se cierra y queda solo su PNL realizado.</p>
+</section>
+
+<section class="card"><h2>Precios actuales</h2>
+ <div class="row">
+  <label>Instrumento<input id="vi" list="dl" placeholder="Elegí o escribí" autocomplete="off"></label>
+  <label>Precio de 1 unidad<input id="vv" inputmode="decimal" placeholder="77.000"></label>
+  <label>Fecha<input id="vd" type="date"></label>
+  <button onclick="addVal()">Agregar</button>
+ </div>
+ <div class="chips" id="vc"></div>
+ <div class="sc tb"><table><thead><tr><th>Instr.</th><th>Precio</th><th>Fecha</th><th></th></tr></thead><tbody id="vt"></tbody></table></div>
+ <p class="note">Cargá el precio de una unidad (ej. 1 BTC). Se multiplica por tu cantidad. Cada compra o venta también fija un precio.</p>
+</section>
+</div>
+
+<div class="row" style="margin-top:18px">
+ <button class="g" onclick="exp()">Exportar respaldo</button>
+ <button class="g" onclick="document.getElementById('imp').click()">Importar respaldo</button>
+ <input id="imp" type="file" accept=".json" hidden onchange="imp(this)">
+ 
+</div>
+</main>
+<div id="md" class="md"><div class="mb">
+ <h3>Conectar con GitHub</h3>
+ <p>Fine-grained, solo este repositorio, permiso Contents: lectura y escritura. Pegalo una sola vez: queda guardado en este navegador y la cartera se sincroniza sola en cada ingreso.</p>
+ <div class="rp" id="rp"><label>Usuario / org<input id="go" autocomplete="off"></label><label>Repositorio<input id="gr" autocomplete="off"></label></div>
+ <label>Token de GitHub<input id="gt" type="password" autocomplete="off" placeholder="github_pat_…" style="width:100%"></label>
+ <p id="mm" class="err"></p>
+ <div class="row"><button onclick="gSave()">Guardar</button><button class="g" onclick="gOff()">Desconectar</button><button class="g" onclick="document.getElementById('md').style.display='none'">Cerrar</button></div>
+</div></div>
+<div id="msg"></div><datalist id="dl"></datalist>
+
+<script>
+/* Dónde se guarda: en GitHub Pages el repositorio se detecta solo. Completar solo si usás dominio propio. branch vacío = rama por defecto. */
+const GH={owner:'ienrique8',repo:'2042',branch:'',path:'2042.json'};
+const KEY='cartera2042',GK='cartera2042_gh',DK='cartera2042_dirty';
+const $=id=>document.getElementById(id);
+const norm=d=>{if(!d||!d.ops)return null;d.vals=(d.vals||[]).map(v=>v.price==null?{id:v.id,inst:v.inst,date:v.date,price:v.value}:v);d.ops.forEach(o=>{o.type=o.type||'C'});d.n=Math.max(d.n||0,...d.ops.concat(d.vals).map(x=>x.id+1),1);return d};
+let S=null;
+try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const hadLocal=!!S;
+if(!S)S={n:3,ops:[{id:1,type:'C',inst:'QQQ',qty:1,amt:36.77,date:'2026-11-03'},{id:2,type:'C',inst:'BTC',qty:0.000621,amt:48,date:'2026-11-03'}],vals:[]};
+const num=s=>{s=String(s).trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)};
+const f=(n,d=2)=>n.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fq=n=>n.toLocaleString('es-AR',{maximumFractionDigits:8});
+const usd=n=>'US$ '+f(n);
+const sgn=n=>n>0?'+':'';
+const cls=n=>n>0.00001?'up':n<-0.00001?'dn':'';
+const sp=n=>sgn(n)+f(n)+'%';
+const sm=n=>sgn(n)+f(n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d.split('-').reverse().join('/');
+const today=()=>new Date().toISOString().slice(0,10);
+const mlab=m=>m.slice(5)+'/'+m.slice(0,4);
+
+/* ---------- cálculo ---------- */
+function calc(m){
+  const ops=S.ops.filter(o=>!m||o.date.slice(0,7)<=m).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);
+  const by={},px={};
+  const setPx=(k,d,p,e,id)=>{const x=px[k];if(!x||d>x.d||(d===x.d&&(e>x.e||(e===x.e&&id>x.id))))px[k]={d,p,e,id}};
+  ops.forEach(o=>{
+    const b=by[o.inst]=by[o.inst]||{qty:0,cost:0,buy:0,sell:0,real:0};
+    if(o.type==='V'){const q=Math.min(o.qty,b.qty),avg=b.qty?b.cost/b.qty:0;b.cost-=avg*q;b.qty-=q;b.real+=o.amt-avg*q;b.sell+=o.amt}
+    else{b.qty+=o.qty;b.cost+=o.amt;b.buy+=o.amt}
+    setPx(o.inst,o.date,o.amt/o.qty,0,o.id); // cada operación fija un precio
+  });
+  S.vals.filter(v=>!m||v.date.slice(0,7)<=m).forEach(v=>setPx(v.inst,v.date,v.price,1,v.id));
+  const T={val:0,cost:0,buy:0,sell:0,real:0,unr:0};
+  for(const k in by){const b=by[k];if(b.qty<1e-12){b.qty=0;b.cost=0}
+    b.px=px[k]?px[k].p:0;b.val=b.qty*b.px;b.unr=b.val-b.cost;b.pnl=b.unr+b.real;b.pct=b.buy?b.pnl/b.buy*100:0;
+    T.val+=b.val;T.cost+=b.cost;T.buy+=b.buy;T.sell+=b.sell;T.real+=b.real;T.unr+=b.unr}
+  T.pnl=T.unr+T.real;T.pct=T.buy?T.pnl/T.buy*100:0;
+  return{by,T};
+}
+function months(){
+  const ds=S.ops.map(o=>o.date).concat(S.vals.map(v=>v.date)).sort();
+  if(!ds.length)return[];
+  let [y,m]=ds[0].split('-').map(Number);
+  const last=ds[ds.length-1],end=(last>today()?last:today()).slice(0,7),out=[];
+  for(;;){const k=y+'-'+String(m).padStart(2,'0');out.push(k);if(k>=end)break;if(++m>12){m=1;y++}}
+  return out;
+}
+
+/* ---------- gráfico ---------- */
+function chart(rows){
+  const s=$('ch');
+  if(!rows.length){s.innerHTML='';return}
+  const W=640,H=200,L=56,R=14,T=14,B=28;
+  const all=rows.flatMap(r=>[r.buy,r.tot]);
+  let mn=Math.min(...all),mx=Math.max(...all);
+  const pad=(mx-mn)*0.2||mx*0.1||1;mn=Math.max(0,mn-pad);mx+=pad;
+  const px=i=>L+(rows.length>1?i*(W-L-R)/(rows.length-1):(W-L-R)/2);
+  const py=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+  let g='';
+  for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3,y=py(v);
+    g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${L-8}" y="${y+4}" font-size="10" text-anchor="end" fill="var(--mu)">${f(v,v<100?1:0)}</text>`}
+  const pts=k=>rows.map((r,i)=>px(i)+','+py(r[k])).join(' ');
+  const area=rows.length>1?`<polygon points="${px(0)},${py(mn)} ${pts('tot')} ${px(rows.length-1)},${py(mn)}" fill="var(--ac)" opacity=".12"/>`:'';
+  const dots=k=>rows.map((r,i)=>`<circle cx="${px(i)}" cy="${py(r[k])}" r="3.5" fill="${k==='tot'?'var(--ac)':'var(--mu)'}"/>`).join('');
+  const lab=rows.map((r,i)=>(rows.length<=10||i%Math.ceil(rows.length/10)===0)?`<text x="${px(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--mu)">${mlab(r.m)}</text>`:'').join('');
+  s.innerHTML=g+area+
+   `<polyline fill="none" stroke="var(--mu)" stroke-width="1.5" stroke-dasharray="5 4" points="${pts('buy')}"/>`+
+   `<polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${pts('tot')}"/>`+dots('buy')+dots('tot')+lab+
+   `<g font-size="10" fill="var(--mu)"><line x1="${L}" x2="${L+18}" y1="8" y2="8" stroke="var(--ac)" stroke-width="2.5"/><text x="${L+24}" y="11">Valor + ventas cobradas</text><line x1="${L+150}" x2="${L+168}" y1="8" y2="8" stroke="var(--mu)" stroke-dasharray="4 3"/><text x="${L+174}" y="11">Compras acumuladas</text></g>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const {by,T}=calc(null);
+  const set=(id,t,c)=>{$(id).textContent=t;$(id).className=c||''};
+  set('kv',usd(T.val));set('kc',usd(T.cost));
+  set('ku',sm(T.unr)+' US$',cls(T.unr));set('kr',sm(T.real)+' US$',cls(T.real));
+  set('kd',sm(T.pnl)+' US$',cls(T.pnl));set('kp',sp(T.pct)+' s/ compras',cls(T.pnl)+' sub');
+
+  const keys=Object.keys(by),open=keys.filter(k=>by[k].qty>0),closed=keys.filter(k=>by[k].qty===0);
+  const row=(k,mut)=>{const b=by[k];return`<tr${mut?' class="mut"':''}><td class="n">${esc(k)}${mut?' <small>cerrada</small>':''}</td><td>${mut?'–':fq(b.qty)}</td><td>${mut?'–':f(b.cost/b.qty)}</td><td>${mut?'–':f(b.px)}</td><td>${mut?'–':f(b.cost)}</td><td>${mut?'–':f(b.val)}</td><td class="${cls(b.unr)}">${mut?'–':sm(b.unr)}</td><td class="${cls(b.real)}">${sm(b.real)}</td><td class="${cls(b.pnl)} n">${sm(b.pnl)}</td><td class="${cls(b.pnl)}">${sp(b.pct)}</td><td>${mut||!T.val?'–':f(b.val/T.val*100,1)+'%'}</td></tr>`};
+  $('it').innerHTML=open.map(k=>row(k,0)).join('')+closed.map(k=>row(k,1)).join('');
+  $('itf').innerHTML=keys.length?`<tr><td>Total</td><td></td><td></td><td></td><td>${f(T.cost)}</td><td>${f(T.val)}</td><td class="${cls(T.unr)}">${sm(T.unr)}</td><td class="${cls(T.real)}">${sm(T.real)}</td><td class="${cls(T.pnl)}">${sm(T.pnl)}</td><td class="${cls(T.pnl)}">${sp(T.pct)}</td><td>100%</td></tr>`:'';
+
+  const mxp=Math.max(...keys.map(x=>Math.abs(by[x].pnl)),1e-9);
+  $('bars').innerHTML=open.map(k=>{const b=by[k],w=T.val?b.val/T.val*100:0;return`<div class="br"><span class="bn">${esc(k)}</span><div class="bt"><i style="width:${w}%"></i></div><span class="bv">${f(w,1)}%</span><div class="bt"><i class="${b.pnl>=0?'u':'d'}" style="width:${Math.abs(b.pnl)/mxp*100}%"></i></div><span class="bv ${cls(b.pnl)}">${sm(b.pnl)}</span></div>`}).join('');
+  let prev=null;
+  const rows=months().map(m=>{const r=calc(m).T,o={m,buy:r.buy,tot:r.val+r.sell,val:r.val,pnl:r.pnl,pct:r.pct,mb:r.buy-(prev?prev.buy:0),ms:r.sell-(prev?prev.sell:0)};prev=r;return o});
+  $('mt').innerHTML=rows.slice().reverse().map(r=>`<tr><td class="n">${mlab(r.m)}</td><td>${r.mb?f(r.mb):'–'}</td><td>${r.ms?f(r.ms):'–'}</td><td>${usd(r.val)}</td><td class="${cls(r.pnl)}">${sm(r.pnl)}</td><td class="${cls(r.pnl)}">${sp(r.pct)}</td></tr>`).join('');
+  chart(rows);
+
+  $('ot').innerHTML=S.ops.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id).map(o=>
+    `<tr><td><span class="bd ${o.type==='V'?'v':'c'}">${o.type==='V'?'Venta':'Compra'}</span></td><td class="n">${esc(o.inst)}</td><td>${fq(o.qty)}</td><td>${f(o.amt)}</td><td>${fd(o.date)}</td><td><button class="x" title="Borrar" onclick="del('ops',${o.id})">${pend==='ops'+o.id?'¿Borrar?':'×'}</button></td></tr>`).join('');
+  $('vt').innerHTML=S.vals.slice().sort((a,b)=>a.date<b.date?1:-1).map(v=>
+    `<tr><td class="n">${esc(v.inst)}</td><td>${f(v.price)}</td><td>${fd(v.date)}</td><td><button class="x" title="Borrar" onclick="del('vals',${v.id})">${pend==='vals'+v.id?'¿Borrar?':'×'}</button></td></tr>`).join('');
+  const names=[...new Set(S.ops.map(o=>o.inst))];
+  const chips=t=>names.map(i=>`<button onclick="$('${t}').value='${esc(i)}';$('${t}').focus()">${esc(i)}</button>`).join('');
+  $('oc').innerHTML=chips('oi');$('vc').innerHTML=chips('vi');
+  $('dl').innerHTML=names.map(i=>`<option value="${esc(i)}">`).join('');
+}
+
+/* ---------- persistencia: navegador + GitHub (2042.json en el mismo repositorio) ---------- */
+const det=()=>{let o=GH.owner,r=GH.repo;const h=location.hostname,seg=location.pathname.split('/').filter(Boolean);if((!o||!r)&&h.endsWith('.github.io')){o=o||h.split('.')[0];r=r||((seg[0]&&!seg[0].includes('.'))?seg[0]:h)}return o&&r?{o,r}:null};
+const stored=()=>{try{return JSON.parse(localStorage.getItem(GK))||{}}catch(e){return{}}};
+const cfg=()=>{const st=stored(),d=det(),o=d?d.o:st.owner,r=d?d.r:st.repo;return o&&r?{owner:o,repo:r,branch:GH.branch,path:GH.path,token:st.token||''}:null};
+const ge=(r,m)=>{const e=new Error(m);e.auth=r.status===401||r.status===403;return e};
+const dirty=()=>localStorage.getItem(DK)==='1';
+const setDirty=v=>{try{v?localStorage.setItem(DK,'1'):localStorage.removeItem(DK)}catch(e){}};
+const enc=s=>btoa(String.fromCharCode.apply(null,new TextEncoder().encode(s)));
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+let sha=null,busy=false,again=false,timer;
+function setSt(k,t){$('st').innerHTML=`<i class="dot ${k}"></i>${esc(t)}`}
+const gUrl=c=>`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${c.path.split('/').map(encodeURIComponent).join('/')}`;
+const gHead=c=>{const h={'Accept':'application/vnd.github+json'};if(c.token)h.Authorization='Bearer '+c.token;return h};
+async function ghGet(c){
+  const r=await fetch(gUrl(c)+'?'+(c.branch?'ref='+encodeURIComponent(c.branch)+'&':'')+'t='+Date.now(),{headers:gHead(c),cache:'no-store'});
+  if(r.status===404)return null;
+  if(!r.ok)throw ge(r,r.status===401?'token inválido':r.status===403?'acceso rechazado o límite de pedidos':'GitHub '+r.status);
+  const j=await r.json();return{sha:j.sha,data:JSON.parse(dec(j.content))};
+}
+async function ghPut(c){
+  const put=()=>fetch(gUrl(c),{method:'PUT',headers:{...gHead(c),'Content-Type':'application/json'},body:JSON.stringify({message:'2042: actualización '+new Date().toISOString().slice(0,16).replace('T',' '),content:enc(JSON.stringify(S,null,1)),...(c.branch?{branch:c.branch}:{}),...(sha?{sha}:{})})});
+  let r=await put();
+  if(r.status===409||r.status===422){const g=await ghGet(c);sha=g?g.sha:null;r=await put()}
+  if(!r.ok)throw ge(r,r.status===401||r.status===403||r.status===404?'el token necesita permiso Contents: lectura y escritura sobre este repo ('+r.status+')':'GitHub '+r.status);
+  sha=(await r.json()).content.sha;setDirty(false);
+}
+function loadRemote(d){S=norm(d)||S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+async function sync(){
+  const c=cfg();if(!c){setSt('off','Sin conectar · clic para conectar');return}
+  if(busy){again=true;return}
+  busy=true;setSt('sync','Sincronizando…');
+  try{
+    const g=await ghGet(c);sha=g?g.sha:null;
+    if(!c.token){if(g&&!dirty())loadRemote(g.data);setSt('off',g?'Solo lectura · falta el token (clic para cargarlo)':'Falta 2042.json · cargá el token y se crea solo')}
+    else{if(g&&!dirty())loadRemote(g.data);else await ghPut(c);setSt('ok',g?'Guardado en GitHub':'Archivo 2042.json creado en GitHub')}
+  }catch(e){
+    setSt('err','Error: '+e.message);
+    if(e.auth&&c.token){const st=stored();delete st.token;try{localStorage.setItem(GK,JSON.stringify(st))}catch(_){}openMd('Token inválido o sin permiso. Cargá uno nuevo.')}
+  }
+  busy=false;if(again){again=false;sync()}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  setDirty(true);clearTimeout(timer);
+  const c=cfg();
+  if(c&&c.token){setSt('sync','Guardando…');timer=setTimeout(sync,600)}else setSt('off','Guardado solo en este navegador · falta el token')
+}
+function openMd(m){$('mm').textContent=m||'';$('rp').style.display=det()?'none':'flex';$('md').style.display='flex'}
+function gSave(){
+  const st=stored(),n={token:$('gt').value.trim()||st.token,owner:det()?'':($('go').value.trim()||st.owner),repo:det()?'':($('gr').value.trim()||st.repo)};
+  if(!n.token||(!det()&&(!n.owner||!n.repo))){$('mm').textContent='Completá todos los campos.';return}
+  try{localStorage.setItem(GK,JSON.stringify(n))}catch(e){$('mm').textContent='Este navegador no permite guardar datos (¿modo privado?).';return}
+  $('gt').value='';$('md').style.display='none';sha=null;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  sync();
+}
+function gOff(){const st=stored();delete st.token;try{localStorage.setItem(GK,JSON.stringify(st))}catch(e){}$('md').style.display='none';setSt('off','Sin token · clic para conectar')}
+
+/* ---------- acciones ---------- */
+function warn(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(warn.t);warn.t=setTimeout(()=>m.style.display='none',4000)}
+function addOp(){
+  const type=$('ot_').value,inst=$('oi').value.trim().toUpperCase(),qty=num($('oq').value),amt=num($('oa').value),date=$('od').value||today();
+  if(!inst||!(qty>0)||!(amt>0)){warn('Completá instrumento, cantidad y monto.');return}
+  if(type==='V'){const h=(calc(null).by[inst]||{qty:0}).qty;if(qty>h+1e-12){warn('Solo tenés '+fq(h)+' de '+inst+'.');return}}
+  S.ops.push({id:S.n++,type,inst,qty,amt,date});save();['oi','oq','oa'].forEach(i=>$(i).value='');render();
+}
+function addVal(){
+  const inst=$('vi').value.trim().toUpperCase(),price=num($('vv').value),date=$('vd').value||today();
+  if(!inst||!(price>=0)){warn('Completá instrumento y precio.');return}
+  if(!S.ops.some(o=>o.inst===inst)){warn('Ese instrumento no tiene operaciones cargadas.');return}
+  S.vals.push({id:S.n++,inst,price,date});save();['vi','vv'].forEach(i=>$(i).value='');render();
+}
+let pend=null,pt;
+function del(t,id){
+  const k=t+id;
+  if(pend!==k){pend=k;clearTimeout(pt);pt=setTimeout(()=>{pend=null;render()},3000);render();return}
+  pend=null;S[t]=S[t].filter(x=>x.id!==id);save();render();
+}
+function exp(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  a.download='cartera-2042.json';a.click();
+}
+function imp(el){
+  const r=new FileReader();
+  r.onload=()=>{try{const d=norm(JSON.parse(r.result));if(!d)throw 0;S=d;save();render()}catch(e){warn('Archivo inválido')}};
+  if(el.files[0])r.readAsText(el.files[0]);
+}
+
+/* ---------- arranque ---------- */
+$('od').value=today();$('vd').value=today();
+render();
+sync();
+{const c=cfg();if(!c||!c.token)openMd()}
+</script></body></html>
